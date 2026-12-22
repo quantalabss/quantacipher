@@ -13,6 +13,7 @@
 ## Architecture & Zero-Trust
 * [Zero-Trust Security Model](architecture/zero-trust-model.md)
 * [Cryptographic Algorithms & FIPS](architecture/algorithms.md)
+* [Key Re-Wrapping, Security Profiles & Downgrade Protection](architecture/rewrap-and-profiles.md)
 * [API Gateway & Sigstore Rekor Ledger](architecture/gateway-and-rekor.md)
 
 ## JavaScript / TypeScript SDK
@@ -30,6 +31,7 @@
 
 ## Platform Products
 * [QuantaCipher Insight (CBOM & Risk Discovery)](products/insight-cbom.md)
+* [Offline qcbom Engine, .lic Licensing & GitHub Action](products/qcbom-cli-and-action.md)
 * [QuantaCipher Encrypt & Ingest Gateway](products/encrypt-gateway.md)
 * [QuantaCipher Sign & Zero-Trust Verification](products/sign-verify.md)
 * [QuantaCipher 5G Telecom Post-Quantum Suite](products/telecom-5g-suite.md)
@@ -41,6 +43,7 @@
 * [Financial Audit Trails & Non-Repudiation](use-cases/financial-auditing.md)
 
 ## Pro-Tips & Best Practices
+* [Cross-Language Integration (C, C++, Java, COBOL & Sidecar)](guides-and-tips/cross-language-integration.md)
 * [Production Best Practices & Security Checklist](guides-and-tips/best-practices.md)
 * [Troubleshooting & Bundler Gotchas](guides-and-tips/troubleshooting.md)
 
