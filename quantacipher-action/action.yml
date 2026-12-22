@@ -1,0 +1,94 @@
+name: "QuantaCipher Crypto Gate"
+description: "Run the qcbom CBOM engine in CI/CD to generate CycloneDX 1.6 CBOM & SARIF 2.1.0 reports, enforce PQC gates, and optionally sync to QuantaCipher Insight."
+author: "QuantaLabs Private Limited"
+
+inputs:
+  path:
+    description: "Directory to scan (defaults to repository root)"
+    required: false
+    default: "."
+  fail-on:
+    description: "Policy threshold to fail the build: vulnerable | transitional | none"
+    required: false
+    default: "vulnerable"
+  max-vulnerable:
+    description: "Maximum allowed vulnerable/weak assets before failing"
+    required: false
+    default: "0"
+  sarif-file:
+    description: "Optional output path for SARIF 2.1.0 report"
+    required: false
+    default: "quantacipher.sarif"
+  cbom-file:
+    description: "Optional output path for CycloneDX 1.6 CBOM JSON"
+    required: false
+    default: "quantacipher-cbom.json"
+  license:
+    description: "Offline qcbom license token (qc_lic_...) or file path"
+    required: false
+    default: ""
+  qcbom-bin:
+    description: "Path to pre-installed qcbom binary (optional, for air-gapped self-hosted runners)"
+    required: false
+    default: ""
+  api-key:
+    description: "QuantaCipher API key (optional, uploads CBOM to your workspace)"
+    required: false
+    default: ""
+  api-url:
+    description: "QuantaCipher platform URL"
+    required: false
+    default: "https://www.quantacipher.com"
+
+outputs:
+  cbom-file:
+    description: "Path to generated CycloneDX 1.6 CBOM JSON"
+    value: ${{ steps.gate.outputs.cbom-file }}
+  sarif-file:
+    description: "Path to generated SARIF 2.1.0 report"
+    value: ${{ steps.gate.outputs.sarif-file }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Run QuantaCipher CBOM Gate (qcbom)
+      id: gate
+      shell: bash
+      env:
+        QCBOM_LICENSE: ${{ inputs.license }}
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_MAX_VULNERABLE: ${{ inputs.max-vulnerable }}
+        INPUT_SARIF_FILE: ${{ inputs.sarif-file }}
+        INPUT_CBOM_FILE: ${{ inputs.cbom-file }}
+        INPUT_QCBOM_BIN: ${{ inputs.qcbom-bin }}
+        INPUT_API_KEY: ${{ inputs.api-key }}
+        INPUT_API_URL: ${{ inputs.api-url }}
+      run: |
+        set -euo pipefail
+        BIN="${INPUT_QCBOM_BIN:-$(command -v qcbom || true)}"
+        if [ -z "${BIN}" ]; then
+          BIN="${{ github.action_path }}/../quantacipher-web/bin/qcbom"
+        fi
+        if [ ! -x "${BIN}" ]; then
+          echo "Error: qcbom binary not found. Pass inputs.qcbom-bin or install qcbom on the runner." >&2
+          exit 1
+        fi
+
+        ARGS=(scan "${INPUT_PATH}" --format cdx16 --output "${INPUT_CBOM_FILE}" --fail-on "${INPUT_FAIL_ON}" --max-vulnerable "${INPUT_MAX_VULNERABLE}")
+        if [ -n "${INPUT_SARIF_FILE}" ]; then
+          ARGS+=(--sarif "${INPUT_SARIF_FILE}")
+        fi
+
+        "${BIN}" "${ARGS[@]}"
+
+        echo "cbom-file=${INPUT_CBOM_FILE}" >> "${GITHUB_OUTPUT}"
+        echo "sarif-file=${INPUT_SARIF_FILE}" >> "${GITHUB_OUTPUT}"
+
+        if [ -n "${INPUT_API_KEY}" ]; then
+          curl -fsSL -X POST "${INPUT_API_URL%/}/api/insight/ci" \
+            -H "Authorization: Bearer ${INPUT_API_KEY}" \
+            -H "Content-Type: application/json" \
+            -d "{\"repo\":\"${GITHUB_REPOSITORY:-local}\",\"branch\":\"${GITHUB_REF_NAME:-main}\",\"commitSha\":\"${GITHUB_SHA:-}\",\"cbom\":$(cat "${INPUT_CBOM_FILE}")}" \
+            >/dev/null || echo "Warning: Failed to upload CBOM to QuantaCipher Insight." >&2
+        fi

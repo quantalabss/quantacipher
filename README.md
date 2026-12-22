@@ -15,7 +15,7 @@ Secure your enterprise data with NIST FIPS 203 ML-KEM-1024 in two lines of code.
 
 <br/>
 
-[Platform & Demo](https://www.quantacipher.com) · [API Docs](https://quantachain.gitbook.io/quantacipher) · [QuantaLabs](https://quantalabs.cc)
+[Platform & Demo](https://www.quantacipher.com) · [Security & Trust Pack](https://www.quantacipher.com/security) · [CBOM Viewer](https://www.quantacipher.com/cbom-viewer) · [Case Studies](https://www.quantacipher.com/case-studies) · [Docs](https://quantalabs.gitbook.io/quantalabs-docs/) · [QuantaLabs](https://quantalabs.cc)
 
 </div>
 
@@ -99,10 +99,11 @@ Only the resulting ciphertext (and any provided unencrypted metadata for billing
 
 | Package | Registry | Language | Description |
 |---|---|---|---|
-| [`@quantalabss/quantacipher-sdk`](https://www.npmjs.com/package/@quantalabss/quantacipher-sdk) | npm | TypeScript/Node.js | Developer SDK — encryption + signing |
-| [`@quantalabss/quantacipher-wasm`](https://www.npmjs.com/package/@quantalabss/quantacipher-wasm) | npm | WASM (Rust→JS) | Compiled WebAssembly engine |
-| [`quantacipher`](https://pypi.org/project/quantacipher) | PyPI | Python | Python SDK with native Rust bindings |
-| [`quantacipher-core`](https://crates.io/crates/quantacipher-core) | crates.io | Rust | Pure Rust cryptographic engine |
+| [`@quantalabss/quantacipher-sdk`](https://www.npmjs.com/package/@quantalabss/quantacipher-sdk) | npm | TypeScript/Node.js | Developer SDK — encryption, signing & re-wrap (`v2.1.0`) |
+| [`@quantalabss/quantacipher-wasm`](https://www.npmjs.com/package/@quantalabss/quantacipher-wasm) | npm | WASM (Rust→JS) | Compiled WebAssembly engine (`v2.1.0`) |
+| [`quantacipher`](https://pypi.org/project/quantacipher) | PyPI | Python | Python SDK with native Rust bindings (`v2.1.0`) |
+| [`quantacipher-core`](https://crates.io/crates/quantacipher-core) | crates.io | Rust | Pure Rust cryptographic engine (`v2.1.0`) |
+| [`quantacipher-action`](./quantacipher-action) | GitHub | GitHub Action | Apache-2.0 CI/CD wrapper invoking `qcbom` |
 
 ---
 
@@ -111,11 +112,11 @@ Only the resulting ciphertext (and any provided unencrypted metadata for billing
 ### Node.js / TypeScript
 
 ```bash
-npm install quantacipher-sdk
+npm install @quantalabss/quantacipher-sdk
 ```
 
 ```typescript
-import { QuantaCipher, QuantaCipherSign, AlgorithmId } from 'quantacipher-sdk';
+import { QuantaCipher, QuantaCipherSign } from '@quantalabss/quantacipher-sdk';
 
 const sdk = new QuantaCipher({ apiKey: 'qz_live_...' });
 
@@ -145,7 +146,7 @@ pip install quantacipher
 ```
 
 ```python
-from quantacipher import QuantaCipher
+from quantacipher import QuantaCipher, QuantaCipherSign
 
 sdk = QuantaCipher(api_key="qz_live_...")
 
@@ -157,7 +158,21 @@ sealed = sdk.encrypt_vault("Sensitive compliance record")
 keys = sdk.generate_keypair()
 ciphertext = sdk.encrypt_secure("Confidential data", keys["publicKey"])
 plaintext  = sdk.decrypt_secure(ciphertext, keys["privateKey"])
-# plaintext == "Confidential data" ✅
+
+# ── SIGN MODE ─────────────────────────────────────────────────────
+kp = QuantaCipherSign.generate_keypair("ml-dsa-65")
+sig = QuantaCipherSign.sign(b"My document", kp["private_key"], "ml-dsa-65")
+valid = QuantaCipherSign.verify(b"My document", sig, kp["public_key"])
+```
+
+### CI/CD Crypto Gate (GitHub Action)
+
+```yaml
+- uses: quantalabss/quantacipher/quantacipher-action@main
+  with:
+    fail-on: vulnerable
+    license: ${{ secrets.QCBOM_LICENSE }}
+    api-key: ${{ secrets.QUANTACIPHER_API_KEY }}
 ```
 
 ---
@@ -182,15 +197,13 @@ quantacipher/
 ├── quantacipher-wasm/      # Rust → WASM bindings (MIT, public — npm)
 ├── quantacipher-python/    # Rust → Python bindings (MIT, public — PyPI)
 ├── quantacipher-sdk-js/    # TypeScript SDK (MIT, public — npm)
-├── quantacipher-gateway/   # API Gateway server (Proprietary)
-├── quantacipher-web/       # SaaS platform / dashboard (Proprietary)
-├── docs/
-│   └── security/           # Internal security audit reports
+├── quantacipher-action/    # GitHub Action CI wrapper (Apache-2.0, public)
 ├── gitbook/                # Documentation source
-├── patent_draft/           # Patent specification (Proprietary)
-├── LICENSE                 # MIT (open-source components only)
-└── NOTICE.md               # Full licensing breakdown
+├── LICENSE                 # MIT (open-source core & SDKs)
+└── LICENSE-COMMERCIAL.md   # Commercial Carrier / Enterprise telecom terms
 ```
+
+> **Note:** The hosted platform (`quantacipher-web`), API gateway (`quantacipher-gateway`), and compiled CBOM engine (`qcbom`) are maintained in private repositories by QuantaLabs Private Limited.
 
 ---
 

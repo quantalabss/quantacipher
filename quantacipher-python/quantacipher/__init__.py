@@ -21,6 +21,42 @@ def secure_decrypt(ciphertext_payload: str, private_key_b64: str) -> str:
 def get_version() -> str:
     return _quantacipher_core.get_version()
 
+def rewrap_secure(ciphertext_payload: str, old_private_key_b64: str, new_public_key_b64: str, profile: str = None) -> str:
+    """Re-wraps a secure ciphertext to a new keypair or security profile locally."""
+    return _quantacipher_core.rewrap_secure(ciphertext_payload, old_private_key_b64, new_public_key_b64, profile)
+
+def rewrap_vault(ciphertext_payload: str, profile: str = None) -> str:
+    """Re-wraps a vault ciphertext to a target security profile locally."""
+    return _quantacipher_core.rewrap_vault(ciphertext_payload, profile)
+
+def generate_signing_keypair(algorithm: str = None) -> dict:
+    """Generates a post-quantum signing keypair (ML-DSA-44/65/87, Falcon-512, or Hybrid)."""
+    return _quantacipher_core.generate_signing_keypair(algorithm)
+
+def sign_payload(payload: bytes, private_key_b64: str, algorithm: str = None) -> dict:
+    """Signs raw bytes locally and returns a SignatureEnvelope dict."""
+    return _quantacipher_core.sign_payload(payload, private_key_b64, algorithm)
+
+def verify_signature(payload: bytes, signature: dict, public_key_b64: str) -> bool:
+    """Verifies a SignatureEnvelope dict against raw bytes and public key locally."""
+    return _quantacipher_core.verify_signature(payload, signature, public_key_b64)
+
+
+class QuantaCipherSign:
+    """Local post-quantum signing and verification helper."""
+
+    @staticmethod
+    def generate_keypair(algorithm: str = None) -> dict:
+        return generate_signing_keypair(algorithm)
+
+    @staticmethod
+    def sign(payload: bytes, private_key_b64: str, algorithm: str = None) -> dict:
+        return sign_payload(payload, private_key_b64, algorithm)
+
+    @staticmethod
+    def verify(payload: bytes, signature: dict, public_key_b64: str) -> bool:
+        return verify_signature(payload, signature, public_key_b64)
+
 class QuantaCipher:
     """
     QuantaCipher SDK Client
@@ -75,6 +111,14 @@ class QuantaCipher:
         """
         ciphertext = self.encrypt_secure(plaintext, public_key_b64)
         return self.send_to_gateway(ciphertext, metadata)
+
+    def rewrap_secure(self, ciphertext_payload: str, old_private_key_b64: str, new_public_key_b64: str, profile: str = None) -> str:
+        """Re-wraps a secure ciphertext locally without exposing plaintext to the gateway."""
+        return _quantacipher_core.rewrap_secure(ciphertext_payload, old_private_key_b64, new_public_key_b64, profile)
+
+    def rewrap_vault(self, ciphertext_payload: str, profile: str = None) -> str:
+        """Re-wraps a vault ciphertext to a target security profile locally."""
+        return _quantacipher_core.rewrap_vault(ciphertext_payload, profile)
 
     def send_to_gateway(self, ciphertext: str, metadata: dict = None) -> dict:
         """
