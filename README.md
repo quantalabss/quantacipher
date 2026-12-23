@@ -2,8 +2,8 @@
 
 <h1>QuantaCipher</h1>
 
-<p><strong>The world's first developer-native, API-first post-quantum encryption platform.</strong><br/>
-Secure your enterprise data with NIST FIPS 203 ML-KEM-1024 in two lines of code.</p>
+<p><strong>Developer-native, API-first post-quantum encryption and CBOM SDKs.</strong><br/>
+Secure your data locally with NIST FIPS 203 (ML-KEM) and FIPS 204 (ML-DSA) in pure Rust, WASM, TypeScript, and Python.</p>
 
 [![QuantaKrypto post-quantum audit](https://quantakrypto.com/api/badge/quantalabss/quantacipher/score.svg)](https://quantakrypto.com/audits/quantalabss/quantacipher)
 [![npm version](https://img.shields.io/npm/v/@quantalabss/quantacipher-sdk?label=quantacipher-sdk&color=C4ED5F&style=flat-square)](https://www.npmjs.com/package/@quantalabss/quantacipher-sdk)
